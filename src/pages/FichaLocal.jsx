@@ -13,6 +13,7 @@ import EmptyState from '../components/EmptyState'
 import IconoAmigos from '../components/IconoAmigos'
 import IconoCalendario from '../components/IconoCalendario'
 import { esErrorDeAutenticacion, mensajeError } from '../lib/errors'
+import { horarioDeFecha } from '../lib/ficha'
 
 const LIMITE_VOTANTES_VISIBLES = 8
 
@@ -119,6 +120,11 @@ export default function FichaLocal() {
     }
   }, [idsVotantesEsteLocal, id, fechaContexto])
 
+  const horario = useMemo(
+    () => (local ? horarioDeFecha(local, fechaContexto) : null),
+    [local, fechaContexto]
+  )
+
   const miVotoLocalId = useMemo(
     () => votosDia.find((v) => v.usuario_id === user?.id)?.local_id ?? null,
     [votosDia, user]
@@ -201,11 +207,23 @@ export default function FichaLocal() {
               {local.direccion}
             </p>
           )}
-          {local.horario && (
+          {horario && (
             <p>
-              <strong>Horario: </strong>
-              {local.horario}
+              <strong>Horario {etiquetaTexto}: </strong>
+              {horario}
             </p>
+          )}
+          {local.musica?.length > 0 && (
+            <div className="ficha-musica">
+              <strong>Música: </strong>
+              <ul className="ficha-musica-lista">
+                {local.musica.map((m) => (
+                  <li key={m} className="ficha-musica-etiqueta">
+                    {m}
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
           {local.descripcion && <p className="ficha-descripcion">{local.descripcion}</p>}
         </div>

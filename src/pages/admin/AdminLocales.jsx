@@ -1,5 +1,12 @@
 import { useEffect, useState } from 'react'
-import { getTodosLosLocalesAdmin, adminGuardarLocal, adminToggleLocalActivo, getCiudadPorNombre } from '../../lib/api'
+import {
+  getTodosLosLocalesAdmin,
+  adminGuardarLocal,
+  adminGuardarFichaLocal,
+  adminToggleLocalActivo,
+  getCiudadPorNombre,
+} from '../../lib/api'
+import { MUSICAS, DIAS_SEMANA } from '../../lib/ficha'
 
 const CATEGORIAS_SUGERIDAS = ['Discoteca', 'Bar', 'Pub', 'Terraza', 'Sala de conciertos', 'Coctelería']
 
@@ -57,11 +64,32 @@ export default function AdminLocales() {
       p_activo: esNuevo ? true : editando.activo,
     }
 
-    const { error: err } = await adminGuardarLocal(payload)
-    setGuardando(false)
+    const { data: localId, error: err } = await adminGuardarLocal(payload)
 
     if (err) {
+      setGuardando(false)
       setErrorForm(err.message || 'No se pudo guardar el local.')
+      return
+    }
+
+    // Música y horario por día: función aparte (migración 0034).
+    const horarioSemana = {}
+    for (const { clave } of DIAS_SEMANA) {
+      const valor = formData.get(`h_${clave}`)?.trim()
+      if (valor) horarioSemana[clave] = valor
+    }
+    const { error: errFicha } = await adminGuardarFichaLocal({
+      localId: esNuevo ? localId : editando.id,
+      musica: formData.getAll('musica'),
+      horarioSemana: Object.keys(horarioSemana).length > 0 ? horarioSemana : null,
+    })
+    setGuardando(false)
+
+    if (errFicha) {
+      await cargarLocales()
+      setErrorForm(
+        `El local se guardó, pero no la música y el horario por día: ${errFicha.message || 'error desconocido'}`
+      )
       return
     }
 
@@ -114,6 +142,36 @@ export default function AdminLocales() {
               defaultValue={editando === 'nuevo' ? '' : editando.horario ?? ''}
             />
           </label>
+          <fieldset className="admin-v1-grupo">
+            <legend>Horario por día (déjalo vacío si no abre; escribe "Cerrado" si quieres que se vea)</legend>
+            {DIAS_SEMANA.map(({ clave, etiqueta }) => (
+              <label key={clave}>
+                {etiqueta}
+                <input
+                  name={`h_${clave}`}
+                  maxLength={40}
+                  placeholder="p. ej. 23:00 - 06:00"
+                  defaultValue={editando === 'nuevo' ? '' : editando.horario_semana?.[clave] ?? ''}
+                />
+              </label>
+            ))}
+          </fieldset>
+          <fieldset className="admin-v1-grupo">
+            <legend>Música</legend>
+            <div className="admin-v1-checks">
+              {MUSICAS.map((m) => (
+                <label key={m} className="admin-v1-check">
+                  <input
+                    type="checkbox"
+                    name="musica"
+                    value={m}
+                    defaultChecked={editando !== 'nuevo' && (editando.musica ?? []).includes(m)}
+                  />
+                  {m}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <label>
             URL de la foto
             <input

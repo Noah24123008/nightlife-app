@@ -21,7 +21,7 @@ export async function getLocalesPorCiudad(ciudadId) {
 export async function getLocalPorId(id) {
   const { data, error } = await supabase
     .from('locales')
-    .select('id, nombre, categoria, direccion, horario, descripcion, foto_url')
+    .select('id, nombre, categoria, direccion, horario, horario_semana, musica, descripcion, foto_url')
     .eq('id', id)
     .single()
   return { data, error }
@@ -354,6 +354,17 @@ export async function getTodosLosLocalesAdmin() {
 export async function adminGuardarLocal(payload) {
   const { data, error } = await supabase.rpc('admin_guardar_local', payload)
   return { data, error }
+}
+
+// Música y horario por día (migración 0034). Se guarda con una función
+// aparte para no tocar admin_guardar_local.
+export async function adminGuardarFichaLocal({ localId, musica, horarioSemana }) {
+  const { error } = await supabase.rpc('admin_guardar_ficha_local', {
+    p_local_id: localId,
+    p_musica: musica,
+    p_horario_semana: horarioSemana,
+  })
+  return { error }
 }
 
 export async function adminToggleLocalActivo(localId) {
