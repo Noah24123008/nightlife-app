@@ -451,3 +451,31 @@ export async function adminCambiarEstadoFeedback(id, estado) {
   const { error } = await supabase.rpc('admin_cambiar_estado_feedback', { p_id: id, p_estado: estado })
   return { error }
 }
+
+// --- Bloquear y reportar usuarios (migración 0032) ---
+// Todo pasa por funciones de Supabase: las tablas "bloqueos" y
+// "reportes_usuario" no son accesibles directamente desde el frontend.
+
+export async function bloquearUsuario(usuarioId) {
+  const { error } = await supabase.rpc('bloquear_usuario', { p_usuario: usuarioId })
+  return { error }
+}
+
+export async function desbloquearUsuario(usuarioId) {
+  const { error } = await supabase.rpc('desbloquear_usuario', { p_usuario: usuarioId })
+  return { error }
+}
+
+export async function reportarUsuario({ usuarioId, motivo, detalle }) {
+  const { error } = await supabase.rpc('reportar_usuario', {
+    p_usuario: usuarioId,
+    p_motivo: motivo,
+    p_detalle: detalle || null,
+  })
+  return { error }
+}
+
+export async function listarBloqueados() {
+  const { data, error } = await supabase.rpc('listar_bloqueados')
+  return { data: data ?? [], error }
+}

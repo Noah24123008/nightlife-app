@@ -17,6 +17,7 @@ import ImagenConFallback from '../components/ImagenConFallback'
 import { esErrorDeAutenticacion, mensajeError } from '../lib/errors'
 import { iniciales } from '../lib/iniciales'
 import { SkeletonPerfil } from '../components/Skeleton'
+import MenuUsuarioSheet from '../components/MenuUsuarioSheet'
 
 // Botón Atrás local de esta pantalla: mismo aspecto visual y misma lógica
 // de base que BackButton global (window.history.state.idx, fallback a
@@ -56,9 +57,11 @@ export default function PerfilPublico() {
   const { id } = useParams()
   const { user, signOut } = useAuth()
   const location = useLocation()
+  const navigate = useNavigate()
   const desdeLogin = Boolean(location.state?.entradaPorLogin)
   const hoyISO = useMemo(() => getFechaNocturnaActual(), [])
 
+  const [menuAbierto, setMenuAbierto] = useState(false)
   const [perfil, setPerfil] = useState(null)
   const [destino, setDestino] = useState(null)
   const [numAmigos, setNumAmigos] = useState(0)
@@ -299,7 +302,20 @@ export default function PerfilPublico() {
                 </button>
               </>
             )}
+            <button type="button" className="amistad-eliminar" onClick={() => setMenuAbierto(true)}>
+              Reportar o bloquear
+            </button>
           </div>
+        )}
+
+        {!esMiPropioPerfil && user && (
+          <MenuUsuarioSheet
+            abierto={menuAbierto}
+            onCerrar={() => setMenuAbierto(false)}
+            usuarioId={id}
+            etiqueta={perfil.nombre || (perfil.nombre_usuario ? `@${perfil.nombre_usuario}` : 'esta persona')}
+            onBloqueado={() => navigate('/', { replace: true })}
+          />
         )}
       </div>
     </div>

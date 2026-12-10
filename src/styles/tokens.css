@@ -5041,3 +5041,65 @@ button {
   margin: 4px 0 0;
   font-size: 12px;
 }
+
+/* Bloquear y reportar usuarios (MenuUsuarioSheet / BloqueadosSheet).
+   Reutiliza los estilos de los sheets existentes; aquí solo lo que no
+   existía: el botón principal en rojo y la lista de bloqueados. */
+.instalar-sheet-btn-principal.sheet-btn-peligro {
+  background: #c23b3b;
+}
+
+.bloqueado-lista {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.bloqueado-fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f4f3f1;
+}
+
+.bloqueado-fila:last-child {
+  border-bottom: none;
+}
+
+.bloqueado-fila .persona-chip-foto {
+  width: 40px;
+  height: 40px;
+  font-size: 14px;
+}
+
+.bloqueado-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.bloqueado-nombre {
+  font-size: 15px;
+  font-weight: 600;
+  color: #15151a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bloqueado-usuario {
+  font-size: 12px;
+  color: #55596a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bloqueado-btn {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  font-size: 13px;
+}

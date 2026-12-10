@@ -10,6 +10,7 @@ import { normalizarUsername, formatoUsernameValido } from '../lib/username'
 import IconoCandado from '../components/IconoCandado'
 import EliminarCuentaSheet from '../components/EliminarCuentaSheet'
 import FeedbackSheet from '../components/FeedbackSheet'
+import BloqueadosSheet from '../components/BloqueadosSheet'
 
 export default function Perfil() {
   const { user, signOut } = useAuth()
@@ -22,6 +23,7 @@ export default function Perfil() {
   const [mensajeExito, setMensajeExito] = useState('')
   const [sheetEliminarAbierto, setSheetEliminarAbierto] = useState(false)
   const [sheetFeedbackAbierto, setSheetFeedbackAbierto] = useState(false)
+  const [sheetBloqueadosAbierto, setSheetBloqueadosAbierto] = useState(false)
 
   const [nombre, setNombre] = useState('')
   const [nombreUsuario, setNombreUsuario] = useState('')
@@ -282,6 +284,13 @@ export default function Perfil() {
           <button
             type="button"
             className="perfil-v2-ayuda-enlace"
+            onClick={() => setSheetBloqueadosAbierto(true)}
+          >
+            Usuarios bloqueados
+          </button>
+          <button
+            type="button"
+            className="perfil-v2-ayuda-enlace"
             onClick={() => setSheetFeedbackAbierto(true)}
           >
             Enviar feedback
@@ -298,6 +307,7 @@ export default function Perfil() {
 
       <EliminarCuentaSheet abierto={sheetEliminarAbierto} onCerrar={() => setSheetEliminarAbierto(false)} />
       <FeedbackSheet abierto={sheetFeedbackAbierto} onCerrar={() => setSheetFeedbackAbierto(false)} />
+      <BloqueadosSheet abierto={sheetBloqueadosAbierto} onCerrar={() => setSheetBloqueadosAbierto(false)} />
     </div>
   )
 }
