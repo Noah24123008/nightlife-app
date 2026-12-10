@@ -1,12 +1,14 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   getTodosLosLocalesAdmin,
   adminGuardarLocal,
   adminGuardarFichaLocal,
+  adminGuardarPreciosLocal,
+  getPreciosLocal,
   adminToggleLocalActivo,
   getCiudadPorNombre,
 } from '../../lib/api'
-import { MUSICAS, DIAS_SEMANA } from '../../lib/ficha'
+import { MUSICAS, DIAS_SEMANA, parsearPrecio } from '../../lib/ficha'
 
 const CATEGORIAS_SUGERIDAS = ['Discoteca', 'Bar', 'Pub', 'Terraza', 'Sala de conciertos', 'Coctelería']
 
@@ -20,6 +22,12 @@ export default function AdminLocales() {
   const [guardando, setGuardando] = useState(false)
   const [errorForm, setErrorForm] = useState('')
   const [procesandoId, setProcesandoId] = useState(null)
+
+  // Líneas de precios del formulario (migración 0035). "clave" es solo para
+  // que React distinga las filas mientras se añaden y quitan.
+  const [precios, setPrecios] = useState([])
+  const contadorClaves = useRef(0)
+  const nuevaFila = (nombre = '', precio = '') => ({ clave: ++contadorClaves.current, nombre, precio })
 
   async function cargarLocales() {
     setCargando(true)
@@ -38,6 +46,26 @@ export default function AdminLocales() {
     getCiudadPorNombre('Gijón').then(({ data }) => setCiudadGijonId(data?.id ?? null))
   }, [])
 
+  // Al abrir el formulario, cargar los precios del local que se edita.
+  useEffect(() => {
+    if (!editando || editando === 'nuevo') {
+      setPrecios([])
+      return undefined
+    }
+    let activo = true
+    getPreciosLocal(editando.id).then(({ data }) => {
+      if (!activo) return
+      setPrecios(data.map((p) => nuevaFila(p.nombre, String(p.precio).replace('.', ','))))
+    })
+    return () => {
+      activo = false
+    }
+  }, [editando])
+
+  function cambiarFila(clave, campo, valor) {
+    setPrecios((filas) => filas.map((f) => (f.clave === clave ? { ...f, [campo]: valor } : f)))
+  }
+
   async function handleToggle(localId) {
     setProcesandoId(localId)
     const { error: err } = await adminToggleLocalActivo(localId)
@@ -52,6 +80,21 @@ export default function AdminLocales() {
 
     const formData = new FormData(e.target)
     const esNuevo = editando === 'nuevo'
+
+    // Validar los precios ANTES de guardar nada.
+    const preciosParaGuardar = []
+    for (const fila of precios) {
+      const nombre = fila.nombre.trim()
+      const texto = fila.precio.trim()
+      if (!nombre && !texto) continue
+      const importe = parsearPrecio(texto)
+      if (!nombre || importe === null) {
+        setGuardando(false)
+        setErrorForm('Cada precio necesita un nombre y un importe válido (p. ej. 2,50). Máximo 999,99.')
+        return
+      }
+      preciosParaGuardar.push({ nombre, precio: importe })
+    }
     const payload = {
       p_id: esNuevo ? null : editando.id,
       p_ciudad_id: ciudadGijonId,
@@ -83,13 +126,20 @@ export default function AdminLocales() {
       musica: formData.getAll('musica'),
       horarioSemana: Object.keys(horarioSemana).length > 0 ? horarioSemana : null,
     })
+
+    // Precios: lista completa, función aparte (migración 0035).
+    const { error: errPrecios } = await adminGuardarPreciosLocal({
+      localId: esNuevo ? localId : editando.id,
+      precios: preciosParaGuardar,
+    })
     setGuardando(false)
 
-    if (errFicha) {
+    if (errFicha || errPrecios) {
       await cargarLocales()
-      setErrorForm(
-        `El local se guardó, pero no la música y el horario por día: ${errFicha.message || 'error desconocido'}`
-      )
+      const partes = []
+      if (errFicha) partes.push(`la música y el horario por día (${errFicha.message || 'error desconocido'})`)
+      if (errPrecios) partes.push(`los precios (${errPrecios.message || 'error desconocido'})`)
+      setErrorForm(`El local se guardó, pero no ${partes.join(' ni ')}.`)
       return
     }
 
@@ -171,6 +221,41 @@ export default function AdminLocales() {
                 </label>
               ))}
             </div>
+          </fieldset>
+          <fieldset className="admin-v1-grupo">
+            <legend>Precios (incluye la entrada si quieres)</legend>
+            {precios.map((fila) => (
+              <div key={fila.clave} className="admin-v1-precio-fila">
+                <input
+                  aria-label="Nombre del producto"
+                  placeholder="p. ej. Copa combinada"
+                  maxLength={60}
+                  value={fila.nombre}
+                  onChange={(e) => cambiarFila(fila.clave, 'nombre', e.target.value)}
+                />
+                <input
+                  aria-label="Precio en euros"
+                  inputMode="decimal"
+                  placeholder="8,00"
+                  maxLength={6}
+                  value={fila.precio}
+                  onChange={(e) => cambiarFila(fila.clave, 'precio', e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="admin-v1-precio-quitar"
+                  aria-label="Quitar este precio"
+                  onClick={() => setPrecios((filas) => filas.filter((f) => f.clave !== fila.clave))}
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+            {precios.length < 30 && (
+              <button type="button" className="admin-v1-precio-anadir" onClick={() => setPrecios((f) => [...f, nuevaFila()])}>
+                + Añadir precio
+              </button>
+            )}
           </fieldset>
           <label>
             URL de la foto

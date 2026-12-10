@@ -44,3 +44,20 @@ export function horarioDeFecha(local, fechaISO) {
   if (typeof delDia === 'string' && delDia.trim()) return delDia.trim()
   return local?.horario?.trim() || null
 }
+
+// ---- Precios (migración 0035) ----
+
+const FORMATO_EUROS = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' })
+
+// 2.5 -> "2,50 €"
+export function formatearPrecio(valor) {
+  return FORMATO_EUROS.format(Number(valor))
+}
+
+// Texto del formulario ("2,5", "2.50", "10") -> número, o null si no vale.
+// Máximo 999,99 y 2 decimales (lo mismo que valida la base de datos).
+export function parsearPrecio(texto) {
+  const limpio = String(texto ?? '').trim().replace(',', '.')
+  if (!/^\d{1,3}(\.\d{1,2})?$/.test(limpio)) return null
+  return Number(limpio)
+}

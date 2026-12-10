@@ -367,6 +367,25 @@ export async function adminGuardarFichaLocal({ localId, musica, horarioSemana })
   return { error }
 }
 
+// Precios por local (migración 0035). Lectura pública; se guardan con una
+// función de admin que sustituye la lista completa.
+export async function getPreciosLocal(localId) {
+  const { data, error } = await supabase
+    .from('locales_precios')
+    .select('id, nombre, precio')
+    .eq('local_id', localId)
+    .order('orden', { ascending: true })
+  return { data: data ?? [], error }
+}
+
+export async function adminGuardarPreciosLocal({ localId, precios }) {
+  const { error } = await supabase.rpc('admin_guardar_precios_local', {
+    p_local_id: localId,
+    p_precios: precios,
+  })
+  return { error }
+}
+
 export async function adminToggleLocalActivo(localId) {
   const { data, error } = await supabase.rpc('admin_toggle_local_activo', { p_local_id: localId })
   return { data, error }

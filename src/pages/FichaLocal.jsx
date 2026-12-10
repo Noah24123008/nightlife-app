@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
-import { getLocalPorId, getVotosDelDia, getEventosDeLocal, votarPorLocal, eliminarVoto, getPersonasQueVanHoy } from '../lib/api'
+import { getLocalPorId, getVotosDelDia, getEventosDeLocal, getPreciosLocal, votarPorLocal, eliminarVoto, getPersonasQueVanHoy } from '../lib/api'
 import { toISODate, addDays, formatearFechaLarga, etiquetaDiaTexto, getFechaNocturnaActual, getFechaNocturnaActualComoDate } from '../lib/dates'
 import VotoButton from '../components/VotoButton'
 import PersonaChip from '../components/PersonaChip'
@@ -13,7 +13,7 @@ import EmptyState from '../components/EmptyState'
 import IconoAmigos from '../components/IconoAmigos'
 import IconoCalendario from '../components/IconoCalendario'
 import { esErrorDeAutenticacion, mensajeError } from '../lib/errors'
-import { horarioDeFecha } from '../lib/ficha'
+import { horarioDeFecha, formatearPrecio } from '../lib/ficha'
 
 const LIMITE_VOTANTES_VISIBLES = 8
 
@@ -50,6 +50,7 @@ export default function FichaLocal() {
   const [local, setLocal] = useState(null)
   const [votosDia, setVotosDia] = useState([])
   const [eventos, setEventos] = useState([])
+  const [precios, setPrecios] = useState([])
   const [votantes, setVotantes] = useState([])
   const [cargandoVotantes, setCargandoVotantes] = useState(false)
   const [mostrarTodosVotantes, setMostrarTodosVotantes] = useState(false)
@@ -66,10 +67,12 @@ export default function FichaLocal() {
         { data: localData, error: errLocal },
         { data: votosData, error: errVotos },
         { data: eventosData, error: errEventos },
+        { data: preciosData, error: errPrecios },
       ] = await Promise.all([
         getLocalPorId(id),
         getVotosDelDia(fechaContexto),
         getEventosDeLocal(id, fechaContexto),
+        getPreciosLocal(id),
       ])
 
       if (!activo) return
@@ -83,6 +86,7 @@ export default function FichaLocal() {
       setLocal(localData)
       setVotosDia(errVotos ? [] : votosData ?? [])
       setEventos(errEventos ? [] : eventosData ?? [])
+      setPrecios(errPrecios ? [] : preciosData ?? [])
       setCargando(false)
     }
     cargar()
@@ -227,6 +231,21 @@ export default function FichaLocal() {
           )}
           {local.descripcion && <p className="ficha-descripcion">{local.descripcion}</p>}
         </div>
+
+        {precios.length > 0 && (
+          <div className="ficha-precios">
+            <h2 className="ficha-subtitulo">Precios</h2>
+            <ul className="ficha-precios-lista">
+              {precios.map((p) => (
+                <li key={p.id} className="ficha-precios-fila">
+                  <span className="ficha-precios-nombre">{p.nombre}</span>
+                  <span className="ficha-precios-importe">{formatearPrecio(p.precio)}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="ficha-precios-nota">Precios orientativos</p>
+          </div>
+        )}
 
         <div className="ficha-voto">
           <p className="ficha-votos-hoy">
