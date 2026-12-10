@@ -27,6 +27,7 @@ import AdminLocales from './pages/admin/AdminLocales'
 import AdminEventos from './pages/admin/AdminEventos'
 import AdminUsuarios from './pages/admin/AdminUsuarios'
 import AdminFeedback from './pages/admin/AdminFeedback'
+import AdminReportes from './pages/admin/AdminReportes'
 
 export default function App() {
   return (
@@ -76,6 +77,7 @@ export default function App() {
             <Route path="eventos" element={<AdminEventos />} />
             <Route path="usuarios" element={<AdminUsuarios />} />
             <Route path="feedback" element={<AdminFeedback />} />
+            <Route path="reportes" element={<AdminReportes />} />
           </Route>
         </Routes>
       </BrowserRouter>

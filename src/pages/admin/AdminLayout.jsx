@@ -6,6 +6,7 @@ const TABS = [
   { to: '/admin/eventos', label: 'Eventos', end: false },
   { to: '/admin/usuarios', label: 'Usuarios', end: false },
   { to: '/admin/feedback', label: 'Feedback', end: false },
+  { to: '/admin/reportes', label: 'Reportes', end: false },
 ]
 
 export default function AdminLayout() {
