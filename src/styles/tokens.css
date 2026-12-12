@@ -5286,3 +5286,9 @@ button {
   gap: 6px;
   margin-top: 8px;
 }
+
+/* Perfil público: "Gijón" usa .perfil-nota, que trae un margen negativo
+   pensado para otras pantallas y aquí lo montaba sobre el @usuario. */
+.perfil-publico-datos .perfil-nota {
+  margin-top: 2px;
+}
