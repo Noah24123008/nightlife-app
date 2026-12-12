@@ -5292,3 +5292,20 @@ button {
 .perfil-publico-datos .perfil-nota {
   margin-top: 2px;
 }
+
+/* ---- Admin: pestaña Beta (0037) ---- */
+.admin-beta-form {
+  margin-bottom: 20px;
+}
+
+.admin-beta-subtitulo {
+  margin: 20px 0 10px;
+  font-size: 16px;
+}
+
+.admin-beta-nuevo {
+  margin: 0;
+  font-size: 13px;
+  color: #1f7a3d;
+  word-break: break-all;
+}

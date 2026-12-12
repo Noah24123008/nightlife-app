@@ -533,3 +533,27 @@ export async function listarBloqueados() {
   const { data, error } = await supabase.rpc('listar_bloqueados')
   return { data: data ?? [], error }
 }
+
+// Pestaña "Beta" del admin (migración 0037).
+export async function adminListarInvitaciones() {
+  const { data, error } = await supabase.rpc('admin_listar_invitaciones')
+  return { data: data ?? [], error }
+}
+
+export async function adminListarReferidos() {
+  const { data, error } = await supabase.rpc('admin_listar_referidos')
+  return { data: data ?? [], error }
+}
+
+export async function adminCrearInvitacion({ etiqueta, maxUsos }) {
+  const { data, error } = await supabase.rpc('admin_crear_invitacion', {
+    p_etiqueta: etiqueta,
+    p_max_usos: maxUsos,
+  })
+  return { data, error }
+}
+
+export async function adminCambiarInvitacionActiva(id, activa) {
+  const { error } = await supabase.rpc('admin_cambiar_invitacion_activa', { p_id: id, p_activa: activa })
+  return { error }
+}

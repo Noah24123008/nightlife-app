@@ -28,6 +28,7 @@ import AdminEventos from './pages/admin/AdminEventos'
 import AdminUsuarios from './pages/admin/AdminUsuarios'
 import AdminFeedback from './pages/admin/AdminFeedback'
 import AdminReportes from './pages/admin/AdminReportes'
+import AdminBeta from './pages/admin/AdminBeta'
 
 export default function App() {
   return (
@@ -78,6 +79,7 @@ export default function App() {
             <Route path="usuarios" element={<AdminUsuarios />} />
             <Route path="feedback" element={<AdminFeedback />} />
             <Route path="reportes" element={<AdminReportes />} />
+            <Route path="beta" element={<AdminBeta />} />
           </Route>
         </Routes>
       </BrowserRouter>
