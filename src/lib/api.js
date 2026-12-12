@@ -48,12 +48,43 @@ export async function getEventoPorId(id) {
   return { data, error }
 }
 
+// Privacidad (migración 0038): la tabla votos ya solo deja leer el voto
+// PROPIO. Para no tocar las pantallas que cuentan votos (Inicio, ficha de
+// local y de evento, Eventos), esta función devuelve la misma forma de
+// siempre — una fila por voto — pero:
+//   - el voto propio va con su usuario_id real;
+//   - los votos de los demás llegan como totales anónimos
+//     (get_conteo_votos) y se devuelven como filas con usuario_id = null.
+// Así los contadores y el ranking cuadran y nadie sabe quién votó qué.
 export async function getVotosDelDia(fechaISO) {
-  const { data, error } = await supabase
-    .from('votos')
-    .select('usuario_id, local_id, evento_id')
-    .eq('fecha', fechaISO)
-  return { data, error }
+  const [propios, conteos] = await Promise.all([
+    supabase.from('votos').select('usuario_id, local_id, evento_id').eq('fecha', fechaISO),
+    supabase.rpc('get_conteo_votos', { p_fecha: fechaISO }),
+  ])
+  if (propios.error) return { data: null, error: propios.error }
+  if (conteos.error) return { data: null, error: conteos.error }
+
+  const votos = [...(propios.data ?? [])]
+  for (const grupo of conteos.data ?? []) {
+    const eventoGrupo = grupo.evento_id ?? null
+    const mios = votos.filter(
+      (v) => v.usuario_id && v.local_id === grupo.local_id && (v.evento_id ?? null) === eventoGrupo
+    ).length
+    for (let i = 0; i < Number(grupo.total) - mios; i++) {
+      votos.push({ usuario_id: null, local_id: grupo.local_id, evento_id: eventoGrupo })
+    }
+  }
+  return { data: votos, error: null }
+}
+
+// Adónde va hoy una persona: solo si es uno mismo o un amigo aceptado
+// (migración 0038). Para cualquier otra persona devuelve null.
+export async function getDestinoUsuario(usuarioId, fechaISO) {
+  const { data, error } = await supabase.rpc('get_destino_usuario', {
+    p_usuario: usuarioId,
+    p_fecha: fechaISO,
+  })
+  return { data: data?.[0] ?? null, error }
 }
 
 // A diferencia de getVotosDelDia (todos los votos del día, para ranking y

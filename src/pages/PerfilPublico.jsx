@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import {
   getPerfilPublico,
-  getVotosDelDia,
+  getDestinoUsuario,
   getLocalPorId,
   getEventoPorId,
   getAmigos,
@@ -135,9 +135,10 @@ export default function PerfilPublico() {
         setRelacion(relacionData ?? null)
       }
 
-      const { data: votosData, error: errVotos } = await getVotosDelDia(hoyISO)
+      // Solo se recibe si sois amigos (o es tu propio perfil): migración 0038.
+      const { data: destinoData, error: errDestino } = await getDestinoUsuario(id, hoyISO)
       if (!activo) return
-      const votoDeEsteUsuario = errVotos ? null : (votosData ?? []).find((v) => v.usuario_id === id) ?? null
+      const votoDeEsteUsuario = errDestino ? null : destinoData
 
       if (votoDeEsteUsuario?.evento_id) {
         const { data: eventoData } = await getEventoPorId(votoDeEsteUsuario.evento_id)
@@ -274,8 +275,10 @@ export default function PerfilPublico() {
             <p className="ficha-votos-hoy">
               Hoy va a: <Link to={destino.enlace}>{destino.texto}</Link>
             </p>
-          ) : (
+          ) : esMiPropioPerfil || relacion?.estado === 'aceptada' ? (
             <p className="ficha-votos-hoy">Todavía no ha indicado dónde va hoy</p>
+          ) : (
+            <p className="ficha-votos-hoy">Su plan de hoy solo lo ven sus amigos</p>
           )}
         </div>
 
