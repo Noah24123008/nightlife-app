@@ -5250,3 +5250,39 @@ button {
   padding: 8px 14px;
   font-size: 14px;
 }
+
+/* ---- Insignia "Fundador" (0036) ---- */
+.insignia-fundador {
+  display: inline-block;
+  margin-left: 0.3em;
+  color: #c9962b;
+  font-size: 0.85em;
+  line-height: 1;
+  vertical-align: 0.05em;
+}
+
+.insignia-fundador--boton {
+  background: none;
+  border: none;
+  padding: 0 0.1em;
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.insignia-fundador-explicacion {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: #8a6a1f;
+}
+
+.insignia-admin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}

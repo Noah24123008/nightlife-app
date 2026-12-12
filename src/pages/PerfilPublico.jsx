@@ -11,6 +11,7 @@ import {
   enviarSolicitudAmistad,
   responderSolicitudAmistad,
   eliminarRelacionAmistad,
+  adminCambiarFundador,
 } from '../lib/api'
 import { getFechaNocturnaActual } from '../lib/dates'
 import ImagenConFallback from '../components/ImagenConFallback'
@@ -18,6 +19,8 @@ import { esErrorDeAutenticacion, mensajeError } from '../lib/errors'
 import { iniciales } from '../lib/iniciales'
 import { SkeletonPerfil } from '../components/Skeleton'
 import MenuUsuarioSheet from '../components/MenuUsuarioSheet'
+import InsigniaFundador from '../components/InsigniaFundador'
+import { useEsFundador, refrescarFundadores } from '../lib/fundadores'
 
 // Botón Atrás local de esta pantalla: mismo aspecto visual y misma lógica
 // de base que BackButton global (window.history.state.idx, fallback a
@@ -55,7 +58,7 @@ function BotonVolverPerfilPublico({ desdeLogin }) {
 
 export default function PerfilPublico() {
   const { id } = useParams()
-  const { user, signOut } = useAuth()
+  const { user, signOut, esAdmin } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const desdeLogin = Boolean(location.state?.entradaPorLogin)
@@ -72,6 +75,23 @@ export default function PerfilPublico() {
   const [noEncontrado, setNoEncontrado] = useState(false)
 
   const esMiPropioPerfil = user?.id === id
+
+  // Insignia "Fundador": solo un admin puede darla o quitarla (0036).
+  const esFundador = useEsFundador(id)
+  const [cambiandoInsignia, setCambiandoInsignia] = useState(false)
+  const [errorInsignia, setErrorInsignia] = useState('')
+
+  async function handleCambiarInsignia() {
+    setCambiandoInsignia(true)
+    setErrorInsignia('')
+    const { error: err } = await adminCambiarFundador(id, !esFundador)
+    if (err) {
+      setErrorInsignia(mensajeError(err, 'No se pudo cambiar la insignia.'))
+    } else {
+      await refrescarFundadores()
+    }
+    setCambiandoInsignia(false)
+  }
 
   async function refrescarAmistad() {
     const { data: amigosData } = await getAmigos(id)
@@ -241,7 +261,10 @@ export default function PerfilPublico() {
         </div>
 
         <div className="perfil-publico-datos">
-          <h1 className="venue-name">{perfil.nombre || 'Sin nombre'}</h1>
+          <h1 className="venue-name">
+            {perfil.nombre || 'Sin nombre'}
+            <InsigniaFundador usuarioId={id} explicable />
+          </h1>
           {perfil.nombre_usuario && <p className="local-categoria">@{perfil.nombre_usuario}</p>}
           <p className="perfil-nota">Gijón</p>
         </div>
@@ -305,6 +328,15 @@ export default function PerfilPublico() {
             <button type="button" className="amistad-eliminar" onClick={() => setMenuAbierto(true)}>
               Reportar o bloquear
             </button>
+          </div>
+        )}
+
+        {esAdmin && (
+          <div className="insignia-admin">
+            <button type="button" className="amistad-eliminar" onClick={handleCambiarInsignia} disabled={cambiandoInsignia}>
+              {cambiandoInsignia ? '...' : esFundador ? 'Quitar insignia Fundador' : 'Dar insignia Fundador ★'}
+            </button>
+            {errorInsignia && <p className="auth-error">{errorInsignia}</p>}
           </div>
         )}
 

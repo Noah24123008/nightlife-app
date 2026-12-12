@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import ImagenConFallback from './ImagenConFallback'
 import { iniciales } from '../lib/iniciales'
+import InsigniaFundador from './InsigniaFundador'
 
 // subtitulo es opcional: si no se pasa (como en todos los usos existentes
 // hasta ahora — Buscar, Social, FichaLocal, notificaciones...), el chip se
@@ -25,11 +26,17 @@ export default function PersonaChip({ perfil, subtitulo }) {
       />
       {subtituloSeguro ? (
         <span className="persona-chip-texto">
-          <span className="persona-chip-nombre">{etiqueta}</span>
+          <span className="persona-chip-nombre">
+            {etiqueta}
+            <InsigniaFundador usuarioId={perfil.id} />
+          </span>
           <span className="persona-chip-subtitulo">{subtituloSeguro}</span>
         </span>
       ) : (
-        <span className="persona-chip-nombre">{etiqueta}</span>
+        <span className="persona-chip-nombre">
+            {etiqueta}
+            <InsigniaFundador usuarioId={perfil.id} />
+          </span>
       )}
     </Link>
   )

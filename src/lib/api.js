@@ -386,6 +386,20 @@ export async function adminGuardarPreciosLocal({ localId, precios }) {
   return { error }
 }
 
+// Insignia "Fundador" (migración 0036).
+export async function getFundadores() {
+  const { data, error } = await supabase.from('fundadores').select('usuario_id')
+  return { data: data ?? [], error }
+}
+
+export async function adminCambiarFundador(usuarioId, esFundador) {
+  const { error } = await supabase.rpc('admin_cambiar_fundador', {
+    p_usuario: usuarioId,
+    p_fundador: esFundador,
+  })
+  return { error }
+}
+
 export async function adminToggleLocalActivo(localId) {
   const { data, error } = await supabase.rpc('admin_toggle_local_activo', { p_local_id: localId })
   return { data, error }

@@ -11,6 +11,7 @@ import IconoCandado from '../components/IconoCandado'
 import EliminarCuentaSheet from '../components/EliminarCuentaSheet'
 import FeedbackSheet from '../components/FeedbackSheet'
 import BloqueadosSheet from '../components/BloqueadosSheet'
+import InsigniaFundador from '../components/InsigniaFundador'
 
 export default function Perfil() {
   const { user, signOut } = useAuth()
@@ -188,7 +189,10 @@ export default function Perfil() {
           </button>
         </div>
 
-        <h2 className="perfil-v2-nombre">{nombre || 'Sin nombre'}</h2>
+        <h2 className="perfil-v2-nombre">
+          {nombre || 'Sin nombre'}
+          <InsigniaFundador usuarioId={user.id} explicable />
+        </h2>
         {nombreUsuario && <p className="perfil-v2-usuario">@{nombreUsuario}</p>}
 
         <Link to={`/usuarios/${user.id}/amigos`} className="perfil-v2-amigos-link">

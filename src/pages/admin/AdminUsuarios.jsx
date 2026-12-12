@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { adminListarUsuarios } from '../../lib/api'
 import ImagenConFallback from '../../components/ImagenConFallback'
+import InsigniaFundador from '../../components/InsigniaFundador'
 
 export default function AdminUsuarios() {
   const [usuarios, setUsuarios] = useState([])
@@ -51,7 +52,10 @@ export default function AdminUsuarios() {
                 placeholderClassName="admin-v1-fila-avatar admin-v1-fila-foto--vacia"
               />
               <div className="admin-v1-fila-info">
-                <p className="admin-v1-fila-nombre">{usuario.nombre || 'Sin nombre'}</p>
+                <p className="admin-v1-fila-nombre">
+                  {usuario.nombre || 'Sin nombre'}
+                  <InsigniaFundador usuarioId={usuario.id} />
+                </p>
                 <p className="admin-v1-fila-detalle">
                   {usuario.nombre_usuario ? `@${usuario.nombre_usuario}` : 'Sin usuario'}
                   {usuario.email ? ` · ${usuario.email}` : ''}
